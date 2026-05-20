@@ -1,0 +1,50 @@
+{
+  "name": "@iie-design/request",
+  "version": "0.1.1",
+  "type": "module",
+  "author": "liubaochang <liubaochang@iie.ac.cn>",
+  "repository": {
+    "type": "git",
+    "url": "http://10.26.42.1:19999/feh/iie-design",
+    "directory": "packages/request"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "llms.txt"
+  ],
+  "llms": "./llms.txt",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist .turbo",
+    "release": "npm publish",
+    "prepublishOnly": "pnpm run build"
+  },
+  "peerDependencies": {
+    "axios": ">=0.24.0",
+    "lodash-es": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/lodash-es": "catalog:",
+    "axios": "catalog:",
+    "typescript": "catalog:",
+    "tsup": "catalog:",
+    "vitest": "catalog:",
+    "jsdom": "^26.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "http://192.168.134.144:14873/"
+  }
+}

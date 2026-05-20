@@ -1,0 +1,229 @@
+# @iie-design/request
+
+基于 axios 的 HTTP 客户端，提供业务错误处理、双 token 刷新、字段映射等企业级能力。
+
+版本: 0.1.0
+仓库: http://http://10.26.42.1:19999/feh/iie-design
+许可证: MIT
+
+## 安装
+
+```bash
+pnpm add @iie-design/request axios lodash-es
+```
+
+peerDependencies: axios (>=0.24.0), lodash-es
+
+## 导出
+
+```
+import { HttpService } from '@iie-design/request'
+import type {
+  ServiceConfig,
+  RequestConfig,
+  BusinessResponse,
+  ResponseFieldMapping,
+} from '@iie-design/request'
+```
+
+## HttpService 类
+
+### 构造函数
+
+```ts
+new HttpService(config?: ServiceConfig)
+```
+
+### ServiceConfig 参数
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| baseURL | string | undefined | 基础 URL |
+| timeout | number | 30000 | 超时时间（毫秒） |
+| respDataFieldNames | ResponseFieldMapping | 见下文 | 业务响应字段映射 |
+| ignoreError | boolean | false | 默认忽略错误提示 |
+| ignoreErrorCodes | Array<string \| number> | [] | 默认忽略的业务错误码 |
+| returnFullResponse | boolean | false | 默认返回完整响应而非 data 字段 |
+| authErrorCodes | Array<string \| number> | [401] | 认证失败的业务错误码 |
+| getToken | () => string \| null \| undefined | undefined | 获取 token，自动附加 Authorization 头 |
+| refreshToken | () => Promise<string> | undefined | 刷新 token（双 token 模式），返回新 access token |
+| onBusinessError | (ctx) => void | undefined | 业务错误回调 |
+| onNetworkError | (ctx) => void | undefined | HTTP/网络错误回调 |
+| onAuthError | (ctx) => void | undefined | 认证失败回调 |
+
+### ResponseFieldMapping
+
+业务响应体的字段映射，支持 lodash-style 路径。
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| code | string | 'code' | 业务状态码字段名 |
+| successValue | string \| number | 200 | 业务成功状态码 |
+| data | string | 'data' | 业务数据字段名 |
+| message | string | 'message' | 业务消息字段名 |
+
+示例: `{ code: 'meta.status', successValue: 0, data: 'result.list' }`
+
+### 公开属性
+
+- `axiosInstance` — 底层 axios 实例，可用于添加自定义拦截器
+
+### HTTP 方法
+
+```ts
+http.get<T>(url: string, config?: RequestConfig): Promise<T>
+http.post<T>(url: string, data?: any, config?: RequestConfig): Promise<T>
+http.put<T>(url: string, data?: any, config?: RequestConfig): Promise<T>
+http.delete<T>(url: string, config?: RequestConfig): Promise<T>
+http.patch<T>(url: string, data?: any, config?: RequestConfig): Promise<T>
+http.head<T>(url: string, config?: RequestConfig): Promise<T>
+http.options<T>(url: string, config?: RequestConfig): Promise<T>
+http.request<T>(config: RequestConfig): Promise<T>
+```
+
+### download 方法
+
+```ts
+http.download(url: string, filename: string, config?: RequestConfig): Promise<void>
+```
+
+自动解析 Content-Disposition 文件名（支持 UTF-8 编码）。
+
+### RequestConfig
+
+继承 AxiosRequestConfig，额外字段：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| fieldNames | ResponseFieldMapping | 本次请求的字段映射覆盖（优先于 ServiceConfig） |
+| ignoreError | boolean | 忽略本次请求的错误提示 |
+| ignoreErrorCodes | Array<string \| number> | 忽略指定业务错误码 |
+| returnFullResponse | boolean | 返回完整业务响应 |
+
+### BusinessResponse
+
+```ts
+interface BusinessResponse<T = any> {
+  code: number
+  message: string
+  data: T
+  [key: string]: unknown
+}
+```
+
+## 使用示例
+
+### 基础用法
+
+```ts
+import { HttpService } from '@iie-design/request'
+
+const http = new HttpService({
+  baseURL: '/api',
+  getToken: () => localStorage.getItem('token'),
+  onBusinessError: ({ message }) => toast.error(message),
+  onAuthError: () => {
+    localStorage.removeItem('token')
+    router.push('/login')
+  },
+})
+
+const user = await http.get('/user/profile')
+const res = await http.post('/users', { name: '张三' })
+```
+
+### 自定义字段映射
+
+```ts
+// 后端返回 { status: 0, result: {...}, msg: '' }
+const http = new HttpService({
+  baseURL: '/api',
+  respDataFieldNames: {
+    code: 'status',
+    successValue: 0,
+    data: 'result',
+    message: 'msg',
+  },
+})
+
+// 嵌套路径
+const http2 = new HttpService({
+  respDataFieldNames: {
+    code: 'meta.status.code',
+    successValue: 0,
+    data: 'result.list',
+  },
+})
+```
+
+### 双 token 刷新
+
+```ts
+const http = new HttpService({
+  baseURL: '/api',
+  authErrorCodes: [100401],
+  getToken: () => localStorage.getItem('accessToken'),
+  refreshToken: async () => {
+    const { data } = await axios.post('/auth/refresh', {
+      refreshToken: localStorage.getItem('refreshToken'),
+    })
+    localStorage.setItem('accessToken', data.accessToken)
+    return data.accessToken
+  },
+  onAuthError: () => {
+    localStorage.clear()
+    router.push('/login')
+  },
+})
+```
+
+### 文件下载
+
+```ts
+await http.download('/export/report', 'report.xlsx')
+
+// POST 下载
+await http.download('/export', 'data.csv', { method: 'POST', data: { ids: [1,2,3] } })
+```
+
+### 返回完整响应
+
+```ts
+// 实例级
+const http = new HttpService({ returnFullResponse: true })
+const full = await http.get('/users') // { code, data, message }
+
+// 请求级覆盖
+const http2 = new HttpService()
+const full2 = await http2.get('/users', { returnFullResponse: true })
+const dataOnly = await http2.get('/users') // 只返回 data 字段
+```
+
+### 忽略错误
+
+```ts
+// 忽略单次请求的错误
+const data = await http.get('/optional', { ignoreError: true })
+
+// 忽略指定错误码
+const data2 = await http.get('/resource', { ignoreErrorCodes: [404] })
+```
+
+### 底层 axios 实例
+
+```ts
+// 添加自定义拦截器
+http.axiosInstance.interceptors.request.use(config => {
+  config.headers['X-Custom'] = 'value'
+  return config
+})
+```
+
+## 行为说明
+
+1. 响应拦截器自动解析业务状态码，code === successCode 时返回 response，否则触发 onBusinessError
+2. authErrorCodes 匹配时：有 refreshToken 则刷新后自动重试，否则触发 onAuthError
+3. 并发请求同时触发 auth 错误时，只调用一次 refreshToken，所有请求排队等待
+4. blob 响应（responseType: 'blob'）不做业务解析
+5. 请求取消（CancelToken）静默处理，不触发回调
+6. ignoreErrorCodes 使用严格相等（===），注意类型匹配
