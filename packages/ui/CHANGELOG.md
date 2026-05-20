@@ -1,5 +1,11 @@
 # @iie-design/ui
 
+## 0.2.1
+
+### Patch Changes
+
+- 补充 README.md 和 llms.txt 文档
+
 ## 0.2.0
 
 ### Minor Changes
