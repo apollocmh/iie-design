@@ -1,5 +1,11 @@
 # @iie-design/ui
 
+## 0.2.2
+
+### Patch Changes
+
+- 精简 README.md
+
 ## 0.2.1
 
 ### Patch Changes
