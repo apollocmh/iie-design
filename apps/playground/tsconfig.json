@@ -9,9 +9,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@iie-design/ui": ["../../packages/ui/src/index.ts"],
-      "@iie-design/tokens": ["../../packages/tokens/src/index.css"],
-      "@iie-design/hooks": ["../../packages/hooks/src/index.ts"],
-      "@iie-design/utils": ["../../packages/utils/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.vue"]

@@ -10,13 +10,15 @@ pnpm add @iie-design/ui
 
 ```vue
 <script setup lang="ts">
-import { Button, Input, Card } from '@iie-design/ui'
+import { VirtualList } from '@iie-design/ui'
 </script>
 
 <template>
-  <Button>点击我</Button>
-  <Input placeholder="请输入..." />
-  <Card>内容</Card>
+  <VirtualList :items="items" :get-key="getKey" style="height: 400px">
+    <template #default="{ item }">
+      <div>{{ item.name }}</div>
+    </template>
+  </VirtualList>
 </template>
 ```
 
@@ -26,16 +28,22 @@ import { Button, Input, Card } from '@iie-design/ui'
 
 ```css
 @import "tailwindcss";
-@import "@iie-design/tokens";
+@import "@iie-design/ui/styles";
 ```
 
-## 使用 Hooks
+## 使用 HTTP 客户端
 
-```vue
-<script setup lang="ts">
-import { useTheme, useBreakpoint } from '@iie-design/ui'
+```bash
+pnpm add @iie-design/request
+```
 
-const { isDark, setTheme } = useTheme()
-const { md, lg } = useBreakpoint()
-</script>
+```ts
+import { HttpService } from '@iie-design/request'
+
+const http = new HttpService({
+  baseURL: '/api',
+  getToken: () => localStorage.getItem('token'),
+})
+
+const user = await http.get('/user/profile')
 ```

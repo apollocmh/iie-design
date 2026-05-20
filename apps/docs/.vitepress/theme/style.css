@@ -1,32 +1,15 @@
 @import "tailwindcss";
-@import "@iie-design/tokens";
 
 /* 告诉 Tailwind 扫描 UI 组件源码（monorepo 跨包） */
 @source "../../../../packages/ui/src/**/*.vue";
 @source "../../../../packages/ui/src/**/*.ts";
 @source "../../components/**/*.md";
 
-@layer base {
-  *,
-  *::before,
-  *::after {
-    border-color: var(--color-border);
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-  }
-}
-
 /* 组件 demo 容器 */
 .vp-doc .demo-container {
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   margin: 1rem 0;
-  background-color: var(--color-background);
 }
 
 .vp-doc .demo-container + div[class*="language-"] {

@@ -13,12 +13,8 @@ IIE Design 是一个企业级 Vue 3 组件库，基于 shadcn-vue 构建。
 
 ```
 packages/
-  ui        ← 核心 UI 组件
-  tokens    ← 设计系统 tokens
-  hooks     ← Vue composables
-  utils     ← 工具函数
-  request   ← HTTP 请求封装
-  websocket ← WebSocket 封装
+  ui        ← 核心 UI 组件（VirtualList 等）
+  request   ← 基于 axios 的 HTTP 客户端
 ```
 
 ## 快速开始

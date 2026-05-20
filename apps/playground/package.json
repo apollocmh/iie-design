@@ -10,10 +10,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@iie-design/ui": "workspace:*",
-    "@iie-design/tokens": "workspace:*",
-    "@iie-design/hooks": "workspace:*",
-    "@iie-design/utils": "workspace:*"
+    "@iie-design/ui": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",

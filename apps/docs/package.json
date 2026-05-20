@@ -9,9 +9,7 @@
     "preview": "vitepress preview"
   },
   "dependencies": {
-    "@iie-design/ui": "workspace:*",
-    "@iie-design/tokens": "workspace:*",
-    "@iie-design/hooks": "workspace:*"
+    "@iie-design/ui": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",

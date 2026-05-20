@@ -6,6 +6,7 @@
 
 | 包 | 说明 | 版本 |
 |------|------|------|
+| `@iie-design/ui` | 核心 UI 组件（VirtualList 等） | 0.1.0 |
 | `@iie-design/request` | 基于 axios 的 HTTP 客户端 | 0.1.2 |
 
 ## 技术栈

@@ -7,8 +7,6 @@
     "sourceMap": true,
     "paths": {
       "@iie-design/ui": ["../../packages/ui/src/index.ts"],
-      "@iie-design/tokens": ["../../packages/tokens/src/index.css"],
-      "@iie-design/hooks": ["../../packages/hooks/src/index.ts"]
     }
   },
   "include": [".vitepress/**/*.ts", "**/*.md"]
